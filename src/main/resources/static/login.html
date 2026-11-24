@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#38271e">
+    <title>Inicia sesión o crea tu cuenta · Cuatro Sabores</title>
+    <link rel="stylesheet" href="/shared/css/styles.css"><link rel="stylesheet" href="/shared/auth/auth.css">
+</head>
+<body class="auth-page">
+    <header class="auth-header"><a class="auth-brand" href="/index.html" aria-label="Cuatro Sabores, inicio público"><img class="auth-brand-logo" src="/shared/images/logo-polleria.png" alt="Logo oficial de Pollería Fusión Cuatro Sabores"><span><small>POLLERÍA FUSIÓN</small>Cuatro Sabores</span></a><a class="auth-home" href="/index.html">Volver al inicio</a></header>
+    <main class="auth-layout">
+        <aside class="auth-story" aria-label="Cuatro Sabores"><div class="story-top"><span class="story-badge">EL SABOR QUE NOS REÚNE</span><h1>Lo de siempre.<br>Más cerca de ti<span>.</span></h1><p>Tu pollo a la brasa favorito, una mesa para compartir y ese momento que sabe a casa.</p></div><img class="auth-mascot" src="/shared/images/logo-polleria.png" alt="Mascota de Pollería Fusión Cuatro Sabores" width="1536" height="1024"><div class="story-bottom"><p>Tu próxima visita empieza aquí.</p><div class="story-services"><span>Delivery</span><i aria-hidden="true">·</i><span>Recojo</span><i aria-hidden="true">·</i><span>Reservas</span></div></div></aside>
+        <section class="auth-card" aria-label="Acceso y registro de clientes">
+            <div class="auth-tabs" role="tablist" aria-label="Acceso o registro"><button id="tab-btn-login" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="login-panel" tabindex="0">Iniciar sesión</button><button id="tab-btn-registro" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="registro-panel" tabindex="-1">Crear cuenta</button></div>
+            <div class="auth-card-content">
+                <div id="alerta-formulario" class="auth-alert error" role="alert" tabindex="-1" hidden></div>
+                <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+                <section id="login-panel" role="tabpanel" aria-labelledby="tab-btn-login">
+                    <div class="form-heading"><p class="auth-eyebrow">QUÉ BUENO VERTE DE NUEVO</p><h2>Bienvenido a la mesa.</h2><p>Ingresa con tu cuenta. Te llevaremos automáticamente a tu espacio.</p></div>
+                    <form id="form-login" novalidate>
+                        <div class="auth-field"><label for="login-email">Correo electrónico</label><input id="login-email" name="email" type="email" autocomplete="username" required maxlength="120" placeholder="tu@correo.com" inputmode="email" autocapitalize="none" spellcheck="false"></div>
+                        <div class="auth-field"><label for="login-password">Contraseña</label><div class="password-control"><input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="100" placeholder="Tu contraseña"><button type="button" data-toggle-password="login-password" aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña de inicio de sesión">Mostrar</button></div></div>
+                        <button id="btn-submit-login" class="auth-submit" type="submit" disabled>Iniciar sesión</button>
+                    </form>
+                    <p class="auth-alternative">¿Es tu primera visita? <button type="button" data-mode="registro">Crea tu cuenta de cliente</button></p>
+                </section>
+                <section id="registro-panel" role="tabpanel" aria-labelledby="tab-btn-registro" hidden>
+                    <div class="form-heading"><p class="auth-eyebrow">UN LUGAR PARA TI</p><h2>Crea tu cuenta.</h2><p>Regístrate como cliente para pedir y reservar. Los campos con * son obligatorios.</p></div>
+                    <form id="form-registro" novalidate>
+                        <div class="auth-field-row"><div class="auth-field"><label for="reg-nombres">Nombres *</label><input id="reg-nombres" name="nombres" type="text" required maxlength="80" autocomplete="given-name" placeholder="Tus nombres"></div><div class="auth-field"><label for="reg-apellidos">Apellidos *</label><input id="reg-apellidos" name="apellidos" type="text" required maxlength="80" autocomplete="family-name" placeholder="Tus apellidos"></div></div>
+                        <div class="auth-field-row"><div class="auth-field"><label for="reg-telefono">Teléfono *</label><input id="reg-telefono" name="telefono" type="tel" required minlength="7" maxlength="20" autocomplete="tel" placeholder="999 888 777" inputmode="tel"></div><div class="auth-field"><label for="reg-dni">DNI / documento <span>(opcional)</span></label><input id="reg-dni" name="dni" type="text" minlength="8" maxlength="15" placeholder="Tu documento"></div></div>
+                        <div class="auth-field"><label for="reg-email">Correo electrónico *</label><input id="reg-email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="tu@correo.com" inputmode="email" autocapitalize="none" spellcheck="false"></div>
+                        <div class="auth-field"><label for="reg-direccion">Dirección habitual <span>(opcional)</span></label><input id="reg-direccion" name="direccion" type="text" maxlength="250" autocomplete="street-address" placeholder="Calle, número y distrito"></div>
+                        <div class="auth-field"><label for="reg-password">Contraseña *</label><div class="password-control"><input id="reg-password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password" placeholder="Crea una contraseña segura" aria-describedby="password-rules"><button type="button" data-toggle-password="reg-password" aria-controls="reg-password" aria-pressed="false" aria-label="Mostrar nueva contraseña">Mostrar</button></div><ul id="password-rules" class="password-rules" aria-label="Requisitos de contraseña"><li data-rule="length"><span aria-hidden="true">○</span>De 8 a 100 caracteres</li><li data-rule="upper"><span aria-hidden="true">○</span>Una mayúscula</li><li data-rule="lower"><span aria-hidden="true">○</span>Una minúscula</li><li data-rule="number"><span aria-hidden="true">○</span>Un número</li><li data-rule="symbol"><span aria-hidden="true">○</span>Un símbolo</li></ul></div>
+                        <div class="auth-field"><label for="reg-password-confirm">Confirmar contraseña *</label><div class="password-control"><input id="reg-password-confirm" name="passwordConfirm" type="password" required maxlength="100" autocomplete="new-password" placeholder="Vuelve a escribir tu contraseña"><button type="button" data-toggle-password="reg-password-confirm" aria-controls="reg-password-confirm" aria-pressed="false" aria-label="Mostrar confirmación de contraseña">Mostrar</button></div><p id="password-match" class="auth-help" role="status" aria-live="polite"></p></div>
+                        <button id="btn-submit-registro" class="auth-submit amber" type="submit" disabled>Crear mi cuenta</button>
+                    </form>
+                    <p class="auth-alternative">¿Ya tienes una cuenta? <button type="button" data-mode="login">Inicia sesión</button></p>
+                </section>
+                <button id="continue-auth" class="auth-submit" type="button" hidden>Continuar a mi espacio</button>
+                <p class="auth-security">Tu acceso se valida de forma segura con tu cuenta.</p>
+            </div>
+        </section>
+    </main>
+    <footer class="auth-footer"><span>POLLERÍA FUSIÓN CUATRO SABORES</span><span>Hecho para compartir buenos momentos.</span></footer>
+    <script type="module" src="/shared/auth/auth.js"></script>
+</body>
+</html>

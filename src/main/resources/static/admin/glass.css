@@ -1,0 +1,382 @@
+/* Personal conserva las superficies Glassmorphism y sus estados accesibles. */
+.admin-glass #admin-contenedor-personal [hidden] { display: none !important; }
+.admin-glass [data-personal-tab][aria-selected="true"] { background: rgba(124, 96, 52, 0.95); color: white; }
+.admin-glass #admin-contenedor-personal :disabled { opacity: 0.55; cursor: not-allowed; }
+.admin-glass #admin-contenedor-personal[aria-busy="true"] { cursor: progress; }
+.admin-glass .personal-estado { padding: 4px 9px; border: 1px solid; border-radius: 999px; white-space: nowrap; font-size: 12px; }
+.admin-glass .personal-activo { color: #194d31; background: rgba(167, 230, 193, 0.6); border-color: #518769; }
+.admin-glass .personal-inactivo { color: #7c2929; background: rgba(249, 183, 181, 0.6); border-color: #ae5656; }
+
+/* Plano ADMIN: cuadrícula local y superficies con estados operativos reales. */
+.admin-glass #mr-mesas [hidden] { display: none !important; }
+.admin-glass #mr-mesas [aria-pressed="true"] {
+    outline: 2px solid #79582e;
+    outline-offset: 2px;
+}
+.admin-glass .plano-area {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: 16px;
+    background-color: rgba(255, 251, 240, 0.5);
+    background-image: linear-gradient(to right, rgba(133, 99, 57, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(133, 99, 57, 0.09) 1px, transparent 1px);
+    background-size: calc(100% / 12) 52px;
+}
+.admin-glass .plano-objeto {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px;
+    border: 1px solid;
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 12px -6px rgba(50, 35, 20, 0.35);
+    font-size: clamp(10px, 1.1vw, 14px);
+    line-height: 1.2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+.admin-glass .plano-objeto small { font-size: 0.8em; }
+.admin-glass .plano-disponible { background-color: rgba(167, 230, 193, 0.7); border-color: #518769; color: #194d31; }
+.admin-glass .plano-ocupada { background-color: rgba(255, 205, 153, 0.75); border-color: #ad6724; color: #783a0c; }
+.admin-glass .plano-reservada { background-color: rgba(169, 211, 247, 0.75); border-color: #477ba9; color: #214e79; }
+.admin-glass .plano-inactiva { background-color: rgba(249, 183, 181, 0.75); border-color: #ae5656; color: #7c2929; }
+.admin-glass .plano-visual { border-style: dashed; border-color: #8f806e; color: #504233; border-radius: 6px; background-color: rgba(221, 208, 187, 0.7); }
+.admin-glass .plano-pared { border-style: solid; background-color: rgba(118, 103, 87, 0.85); color: white; }
+.admin-glass .plano-pasillo { background-color: rgba(244, 238, 222, 0.55); }
+.admin-glass .plano-entrada { background-color: rgba(210, 226, 208, 0.7); }
+.admin-glass .plano-cocina { background-color: rgba(239, 215, 180, 0.75); }
+.admin-glass .plano-caja { background-color: rgba(226, 210, 239, 0.75); }
+.admin-glass .plano-editando .plano-objeto { touch-action: none; cursor: grab; user-select: none; }
+.admin-glass .plano-editando .plano-objeto:active { cursor: grabbing; z-index: 2; }
+.admin-glass .plano-invalido { outline: 3px dashed #b42323 !important; opacity: 0.6; z-index: 3; }
+.admin-glass .plano-objeto:focus-visible { outline: 3px solid #292019; outline-offset: -3px; z-index: 2; }
+.admin-glass .plano-leyenda { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.admin-glass .plano-leyenda span { padding: 5px 10px; border: 1px solid; border-radius: 999px; }
+.admin-glass .plano-vacio { margin: 24px; text-align: center; color: #665e57; }
+@media (max-width: 480px) {
+    .admin-glass .plano-objeto { border-radius: 8px; padding: 2px; font-size: 10px; }
+    .admin-glass .plano-objeto small { font-size: 9px; }
+    .admin-glass .plano-objeto .plano-estado-texto { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .admin-glass .plano-objeto { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Gestión de salón: selección visible y controles bloqueados durante las peticiones. */
+.admin-glass [data-mr-tab][aria-selected="true"] {
+    background: rgba(124, 96, 52, 0.95);
+    color: white;
+    border-color: rgba(124, 96, 52, 0.6);
+}
+
+.admin-glass #admin-contenedor-mesas-reservas :disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+/* Exclusivo del ADMIN. Las superficies casi opacas son la alternativa sin blur. */
+body.admin-glass {
+    --admin-surface: rgba(255, 253, 248, 0.96);
+    --admin-header: rgba(255, 251, 243, 0.97);
+    --admin-sidebar: rgba(51, 34, 25, 0.98);
+    --admin-border: rgba(133, 99, 57, 0.22);
+    --admin-shadow: 0 12px 36px -22px rgba(81, 48, 20, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    color: #292019;
+    background-color: #f3e9da;
+    background-image:
+        radial-gradient(ellipse at 12% 4%, rgba(255, 251, 230, 0.95), transparent 46%),
+        radial-gradient(ellipse at 88% 16%, rgba(232, 181, 94, 0.22), transparent 40%),
+        radial-gradient(ellipse at 66% 82%, rgba(189, 149, 110, 0.18), transparent 48%),
+        linear-gradient(135deg, #fff9ef 0%, #f4eadb 40%, #ebdbc4 73%, #e4d1ba 100%);
+    background-attachment: fixed;
+}
+
+.admin-glass #admin-sidebar {
+    margin: 12px 0 12px 12px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(125, 86, 49, 0.15), transparent 60%),
+        var(--admin-sidebar);
+    border-right: 1px solid rgba(255, 227, 183, 0.22);
+    box-shadow: 12px 0 40px -24px rgba(53, 31, 17, 0.5);
+}
+
+.admin-glass #admin-sidebar > div {
+    flex-shrink: 0;
+}
+
+.admin-glass #admin-sidebar nav {
+    min-height: 0;
+}
+
+.admin-glass #admin-sidebar > div:first-child,
+.admin-glass #admin-sidebar > div:last-child {
+    border-color: rgba(255, 226, 192, 0.14);
+}
+
+.admin-glass #admin-sidebar > div:last-child {
+    background: rgba(29, 19, 14, 0.28);
+}
+
+.admin-glass #admin-sidebar nav > p {
+    color: #d1bdab;
+}
+
+/* Los selectores se conservan cuando JS reemplaza las clases de navegación. */
+.admin-glass #admin-sidebar .nav-admin-item {
+    border: 1px solid transparent;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-glass #admin-sidebar .nav-admin-item:hover {
+    background-color: rgba(255, 231, 197, 0.1);
+    border-color: rgba(255, 231, 197, 0.13);
+}
+
+.admin-glass #admin-sidebar .nav-admin-item[class~="bg-[#7c6034]"] {
+    background: linear-gradient(120deg, rgba(139, 102, 52, 0.96), rgba(113, 82, 41, 0.96));
+    border-color: rgba(255, 225, 170, 0.3);
+    box-shadow: 0 4px 14px rgba(20, 12, 6, 0.16), inset 0 1px 0 rgba(255, 239, 201, 0.13);
+}
+
+.admin-glass #admin-sidebar a {
+    border-color: rgba(255, 226, 192, 0.16);
+}
+
+.admin-glass #admin-sidebar-backdrop {
+    background: rgba(35, 23, 16, 0.55);
+}
+
+.admin-glass > div > header {
+    top: 12px;
+    margin: 12px 12px 0;
+    border: 1px solid var(--admin-border);
+    border-radius: 18px;
+    background: var(--admin-header);
+    border-bottom-color: var(--admin-border);
+    box-shadow: 0 5px 24px -18px rgba(81, 48, 20, 0.35);
+}
+
+.admin-glass main .bg-white,
+.admin-glass dialog,
+.admin-glass [role="dialog"] > .bg-white {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 1.15rem;
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-glass main article.bg-white {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.28), transparent 65%);
+}
+
+/* Superficies interiores suaves, incluido el contenido generado por JS. */
+.admin-glass main [class~="bg-[#faf6f0]"],
+.admin-glass main [class~="bg-[#f3ece1]"] {
+    background-color: rgba(235, 218, 192, 0.34);
+}
+
+.admin-glass main table {
+    background-color: transparent;
+}
+
+.admin-glass main thead tr,
+.admin-glass main #pedido-detalle-contenido thead {
+    background-color: rgba(227, 207, 175, 0.42);
+    color: #564635;
+}
+
+.admin-glass main tbody > tr,
+.admin-glass main [class~="border-[#e5dccf]"],
+.admin-glass main [class~="border-[#f3ece1]"] {
+    border-color: rgba(145, 112, 72, 0.17);
+}
+
+.admin-glass main tbody > tr:hover {
+    background-color: rgba(250, 237, 213, 0.65);
+}
+
+.admin-glass main [class~="text-[#8c8278]"] {
+    color: #746454;
+}
+
+.admin-glass main input:not([type="checkbox"]):not([type="radio"]),
+.admin-glass main select,
+.admin-glass main textarea {
+    color: #292019;
+    background-color: rgba(255, 253, 248, 0.9);
+    border: 1px solid rgba(130, 97, 57, 0.32);
+    border-radius: 0.75rem;
+    box-shadow: inset 0 1px 3px rgba(89, 61, 30, 0.04);
+}
+
+.admin-glass main input::placeholder,
+.admin-glass main textarea::placeholder {
+    color: #796b5b;
+    opacity: 1;
+}
+
+.admin-glass main select option {
+    background-color: #fffaf1;
+    color: #292019;
+}
+
+.admin-glass main input[type="checkbox"],
+.admin-glass main input[type="radio"] {
+    accent-color: #7c6034;
+}
+
+.admin-glass main button,
+.admin-glass header button {
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-glass main button[class~="border-[#d4c6b4]"],
+.admin-glass header button[class~="border-[#d4c6b4]"] {
+    background-color: rgba(255, 251, 241, 0.75);
+    border-color: rgba(130, 97, 57, 0.32);
+}
+
+.admin-glass main button[class~="border-[#d4c6b4]"]:hover,
+.admin-glass header button[class~="border-[#d4c6b4]"]:hover {
+    background-color: #f3e5ce;
+}
+
+.admin-glass :is(input, select, textarea, button, a):focus-visible {
+    outline: 2px solid #80501b;
+    outline-offset: 3px;
+}
+
+.admin-glass #admin-sidebar :is(button, a):focus-visible {
+    outline-color: #fde68a;
+}
+
+.admin-glass #toast-container > div {
+    background-color: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-glass dialog::backdrop {
+    background: rgba(35, 23, 16, 0.5);
+}
+
+/* Activar transparencias solo cuando el navegador admite desenfoque del fondo. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body.admin-glass {
+        --admin-surface: rgba(255, 253, 248, 0.72);
+        --admin-header: rgba(255, 251, 243, 0.8);
+        --admin-sidebar: rgba(51, 34, 25, 0.88);
+    }
+
+    .admin-glass #admin-sidebar,
+    .admin-glass > div > header,
+    .admin-glass main .bg-white,
+    .admin-glass dialog,
+    .admin-glass [role="dialog"] > .bg-white,
+    .admin-glass #toast-container > div {
+        -webkit-backdrop-filter: blur(18px) saturate(115%);
+        backdrop-filter: blur(18px) saturate(115%);
+    }
+}
+
+@media (max-width: 1023px) {
+    body.admin-glass {
+        background-attachment: scroll;
+        --admin-sidebar: rgba(51, 34, 25, 0.97);
+    }
+
+    .admin-glass #admin-sidebar {
+        top: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: min(18rem, calc(100vw - 24px));
+        margin: 0;
+        box-shadow: 18px 0 50px -24px rgba(35, 23, 16, 0.55);
+    }
+
+    /* Ocultar también el margen exterior al cerrar el menú móvil. */
+    .admin-glass #admin-sidebar[class~="-translate-x-full"] {
+        transform: translateX(calc(-100% - 12px));
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    body.admin-glass {
+        --admin-surface: #fffaf2;
+        --admin-header: #fff8ed;
+        --admin-sidebar: #332219;
+    }
+
+    .admin-glass #admin-sidebar,
+    .admin-glass > div > header,
+    .admin-glass main .bg-white,
+    .admin-glass dialog,
+    .admin-glass [role="dialog"] > .bg-white,
+    .admin-glass #toast-container > div {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-glass main button,
+    .admin-glass header button,
+    .admin-glass #admin-sidebar .nav-admin-item {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    body.admin-glass,
+    .admin-glass #admin-sidebar,
+    .admin-glass > div > header,
+    .admin-glass main .bg-white {
+        background: Canvas;
+        color: CanvasText;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Etapa 2.7: estilos limitados a Reportes. */
+.admin-glass .reportes { color: #38271e; display: grid; gap: 16px; }
+.admin-glass .reportes [hidden] { display: none !important; }
+.admin-glass .reportes .rep-superficie { padding: 20px; margin: 0 0 16px; border: 1px solid rgba(124,96,52,.28); border-radius: 18px; background: rgba(255,250,239,.75); box-shadow: 0 6px 20px rgba(67,44,21,.06); backdrop-filter: blur(12px); }
+.admin-glass .reportes .rep-filtros,.admin-glass .reportes .rep-acciones,.admin-glass .reportes .rep-tabs { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.admin-glass .reportes label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+.admin-glass .reportes input,.admin-glass .reportes select,.admin-glass .reportes button { border: 1px solid #a58b68; border-radius: 9px; padding: 9px 12px; background: rgba(255,253,248,.9); color: #38271e; }
+.admin-glass .reportes button { cursor: pointer; }
+.admin-glass .reportes button[aria-selected="true"],.admin-glass .reportes button[type="submit"] { background: #7c6034; color: white; }
+.admin-glass .reportes :focus-visible { outline: 3px solid #86502e; outline-offset: 3px; }
+.admin-glass .reportes button:disabled { opacity: .6; cursor: wait; }
+.admin-glass .reportes .rep-kpis { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 12px; }
+.admin-glass .reportes .rep-kpis strong { display: block; font-size: 25px; margin-top: 8px; }
+.admin-glass .reportes h4,.admin-glass .reportes figcaption { font-weight: 700; margin-bottom: 12px; }
+.admin-glass .reportes .rep-ayuda { font-size: 12px; line-height: 1.7; color: #66503c; }
+.admin-glass .reportes .rep-scroll { overflow-x: auto; max-height: 460px; }
+.admin-glass .reportes table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.admin-glass .reportes th,.admin-glass .reportes td { padding: 12px; border-bottom: 1px solid #d4c5af; }
+.admin-glass .reportes th { position: sticky; top: 0; background: #f2e8d8; }
+.admin-glass .reportes svg { width: 100%; max-height: 300px; color: #66503c; }
+.admin-glass .reportes svg text { font-size: 12px; fill: currentColor; }
+.admin-glass .reportes .rep-barra { margin: 14px 0; }
+.admin-glass .reportes .rep-barra > div:first-child { display: flex; gap: 15px; justify-content: space-between; font-size: 13px; overflow-wrap: anywhere; }
+.admin-glass .reportes .rep-pista { margin-top: 5px; height: 10px; background: #e6dac8; border-radius: 5px; overflow: hidden; }
+.admin-glass .reportes .rep-pista span { display: block; height: 100%; background: #86502e; }
+.admin-glass .reportes .rep-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.admin-glass .reportes #rep-mensaje { padding: 10px; border-left: 3px solid #86502e; }
+@media (max-width: 640px) { .admin-glass .reportes .rep-filtros label { flex: 1 1 140px; min-width: 0; } .admin-glass .reportes input,.admin-glass .reportes select { width: 100%; min-width: 0; } .admin-glass .reportes .rep-superficie { padding: 12px; } }
+@media (forced-colors: active) { .admin-glass .reportes .rep-superficie { background: Canvas; color: CanvasText; } .admin-glass .reportes .rep-pista span { background: Highlight; } }

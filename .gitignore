@@ -1,0 +1,82 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# Configuracion privada y secretos
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+application-private.*
+application-secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+.pgpass
+pgpass.conf
+.aws/
+.codex/
+.agents/
+
+# Respaldos y exportaciones privadas (la demo SQL se conserva)
+respaldos/
+backups/
+*.backup
+*.dump
+*.bak
+*.sql.gz
+*.sql.zip
+
+# Temporales y salidas de ejecucion
+**/target/
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Configuracion local adicional y volcados
+**/application-*.local.*
+**/application-dev.properties
+**/application-dev.yml
+**/application-dev.yaml
+secrets/
+credentials/
+*.pgdump
+*.tar
+*.old

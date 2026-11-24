@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#533a29"><title>Caja de salón · Cuatro Sabores</title>
+    <link rel="stylesheet" href="/cajero/caja.css">
+</head>
+<body>
+    <header class="topbar glass">
+        <a class="brand" href="/index.html"><span class="brand-mark">4S<span>•</span></span><span>CUATRO SABORES<small>Caja de salón</small></span></a>
+        <nav aria-label="Navegación de caja"><button class="nav-button active" data-view="mesas" aria-pressed="true">Mesas del salón</button><button class="nav-button" data-view="historial" aria-pressed="false">Historial de cobros</button></nav>
+        <div class="session"><span class="avatar" aria-hidden="true">C</span><span id="sessionInfo">Verificando sesión…</span><button id="logout" class="icon-button" type="button" title="Cerrar sesión" aria-label="Cerrar sesión">⏻</button></div>
+    </header>
+    <main>
+        <div class="page-heading"><div><p class="eyebrow">CUENTAS CLARAS, MESAS LISTAS</p><h1>Un buen cierre<span>.</span></h1><p class="muted">Consulta la atención, confirma el cobro y finaliza el servicio.</p></div><div class="refresh"><span id="lastUpdated" role="status">Cargando salón…</span><button id="refresh" class="button secondary" type="button">↻ Actualizar</button></div></div>
+        <div id="globalError" class="notice error" role="alert" hidden></div>
+        <div id="storageNotice" class="notice warning" role="status" hidden></div>
+        <div id="roleNotice" class="notice" hidden>Modo consulta. Solo el rol CAJERO puede confirmar cobros y cerrar atenciones.</div>
+        <div id="pendingNotice" class="notice warning" hidden><div><strong>Hay un cobro por verificar.</strong><p id="pendingMessage"></p></div><button id="recoverPending" type="button" class="button secondary">Recuperar operación</button></div>
+
+        <section id="view-mesas" aria-labelledby="tablesTitle">
+            <div class="stats"><article class="stat glass"><span>Mesas ocupadas</span><strong id="occupiedCount">—</strong><small>Atenciones en curso</small></article><article class="stat glass"><span>Mesas disponibles</span><strong id="availableCount">—</strong><small>Listas para recibir</small></article><article class="stat glass"><span>Confirmado aquí hoy</span><strong id="localToday">S/ 0.00</strong><small>Solo cobros de este navegador</small></article></div>
+            <section class="tables-panel glass"><div class="section-heading"><div><p class="eyebrow">ELIGE UNA MESA</p><h2 id="tablesTitle">El salón, a la vista</h2></div><label class="search"><span aria-hidden="true">⌕</span><input id="tableSearch" type="search" placeholder="Buscar mesa…" aria-label="Buscar mesa"></label></div><div class="filters" aria-label="Filtrar mesas"><button class="chip active" data-filter="ALL" aria-pressed="true">Todas</button><button class="chip" data-filter="OCUPADA" aria-pressed="false">Ocupadas</button><button class="chip" data-filter="DISPONIBLE" aria-pressed="false">Disponibles</button><button class="chip" data-filter="RESERVADA" aria-pressed="false">Reservadas</button></div><div id="tablesGrid" class="tables-grid" aria-live="polite"><p class="empty">Cargando mesas…</p></div><p class="footnote">Selecciona una mesa para consultar su atención y cuenta acumulada.</p></section>
+        </section>
+
+        <section id="view-detalle" hidden aria-labelledby="detailTitle">
+            <div class="detail-toolbar"><button id="backTables" class="button secondary" type="button">Volver a mesas</button><div><h2 id="detailTitle">Cuenta de mesa</h2><p id="detailMeta" class="muted"></p></div><span id="attentionBadge"></span></div>
+            <div id="attentionMessage" class="notice" role="status" hidden></div>
+            <div id="accountContent" hidden>
+                <div class="account-totals"><article class="glass"><span>Consumo acumulado</span><strong id="consumption">—</strong></article><article class="glass"><span>Pagos registrados</span><strong id="paidTotal">—</strong></article><article class="glass balance"><span>Saldo pendiente</span><strong id="balanceTotal">—</strong></article></div>
+                <div class="detail-layout">
+                    <div class="detail-main"><section class="glass panel"><div class="section-heading"><div><p class="eyebrow">TODAS LAS COMANDAS DE ESTA VISITA</p><h2>Pedidos de la atención</h2></div><span id="orderCount" class="count">0</span></div><div class="table-scroll"><table><thead><tr><th>Comanda / estado</th><th>Consumo</th><th>Pagado</th><th>Saldo</th></tr></thead><tbody id="ordersBody"></tbody></table></div></section>
+                    <section class="glass panel"><div class="section-heading"><div><p class="eyebrow">COBROS CONFIRMADOS AQUÍ</p><h2>Pagos de esta atención</h2></div></div><p id="previousPayments" class="muted"></p><div id="attentionPayments" class="receipt-list"></div><p class="footnote">El total pagado viene del servidor. Este detalle incluye únicamente comprobantes confirmados desde este navegador.</p></section></div>
+                    <aside class="payment-panel glass"><div class="panel-heading"><p class="eyebrow">CONFIRMACIÓN MANUAL</p><h2>Registrar cobro</h2><p class="muted">Abonos o pago del saldo completo.</p></div>
+                        <div id="paymentHint" class="payment-hint" role="status"></div>
+                        <form id="paymentForm" class="payment-form">
+                            <fieldset id="paymentFields"><label>Método de pago<select id="paymentMethod"><option value="EFECTIVO">Efectivo</option><option value="TARJETA">Tarjeta · POS externo</option><option value="YAPE_PLIN">Yape / Plin</option><option value="TRANSFERENCIA">Transferencia</option></select></label><label>Importe a registrar (S/)<input id="paymentAmount" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal" required placeholder="0.00"></label><label id="cashFields">Efectivo recibido (S/)<input id="receivedAmount" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal" placeholder="0.00"></label><label id="referenceFields" hidden>Operación o voucher<input id="paymentReference" maxlength="80" autocomplete="off" placeholder="N.º de operación / terminal y voucher"></label><div id="changeBox" class="change-box"><span>Vuelto a entregar</span><strong id="changeAmount">S/ 0.00</strong></div><p id="methodHint" class="footnote"></p><label class="confirmation"><input id="manualConfirmation" type="checkbox" required><span id="confirmationText">Confirmo que recibí el efectivo y verifiqué el importe.</span></label></fieldset>
+                            <div id="paymentError" class="notice error" role="alert" hidden></div><button id="confirmPayment" class="button primary full" type="submit" disabled>Confirmar cobro</button><p id="operationInfo" class="operation-info"></p>
+                        </form>
+                        <section class="close-section"><h3>Finalizar esta atención</h3><p id="closeHint" class="muted"></p><button id="openClose" class="button secondary full" type="button" disabled>Cerrar atención y liberar mesa</button></section>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-historial" hidden aria-labelledby="historyTitle"><div class="section-heading"><div><p class="eyebrow">COMPROBANTES CONFIRMADOS</p><h2 id="historyTitle">Historial de este navegador</h2></div><span id="historyCount" class="count">0</span></div><p class="notice">Incluye los cobros confirmados por tu usuario desde este navegador. El backend actual no permite consultar a CAJERO el historial detallado de otros equipos ni los pagos anteriores.</p><label class="search history-search"><span aria-hidden="true">⌕</span><input id="historySearch" type="search" placeholder="Mesa, método, referencia u operación…" aria-label="Buscar en historial de cobros"></label><div id="historyList" class="history-list"></div></section>
+    </main>
+    <footer><span>CUATRO SABORES · CAJA DE SALÓN</span><span>Tarjeta, Yape/Plin y transferencia se verifican fuera del sistema.</span></footer>
+    <div id="notifications" class="notifications" aria-live="polite"></div>
+    <dialog id="closeDialog"><form id="closeForm"><p class="eyebrow">CIERRE DE SERVICIO</p><h2 id="closeTitle">Cerrar atención</h2><p>La mesa se liberará cuando el servidor confirme saldo cero y todas las comandas entregadas o canceladas.</p><label class="confirmation"><input id="closeConfirmation" type="checkbox" required><span>Revisé la cuenta y confirmo que el servicio ha terminado.</span></label><div class="dialog-actions"><button id="cancelClose" class="button secondary" type="button">Volver</button><button id="confirmClose" class="button primary" type="submit">Confirmar cierre</button></div></form></dialog>
+    <script type="module" src="/cajero/app.js"></script>
+</body>
+</html>

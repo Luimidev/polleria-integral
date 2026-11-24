@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Cocina y Horno — Pollería Fusión Cuatro Sabores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/shared/css/styles.css">
+    <link rel="stylesheet" href="/cocina/cocina.css">
+</head>
+<body class="kitchen-page min-h-screen flex flex-col bg-[#faf6f0] text-[#231f1d]">
+
+    <!-- Cabecera Operativa de Cocina y Horno -->
+    <header class="kitchen-header sticky top-0 z-30 bg-[#fffdf9] border-b border-[#e5dccf] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <a href="/index.html" class="w-10 h-10 rounded-xl bg-[#7c1d1d] text-[#fffdf9] border border-[#5c1313] flex items-center justify-center font-display font-bold text-base shadow-sm">
+                    4S
+                </a>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-display font-bold text-base sm:text-lg tracking-tight text-[#231f1d] leading-none">
+                            Pollería Fusión Cuatro Sabores
+                        </span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#fef3c7] text-[#92400e] border border-amber-300">
+                            Cocina y Horno (KDS)
+                        </span>
+                    </div>
+                    <p id="cocinaUserInfo" class="text-xs text-[#665e57] mt-0.5">Verificando sesión operativa...</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#d4c6b4] bg-[#faf6f0] text-xs font-semibold text-[#4a423b] cursor-pointer select-none">
+                    <input id="toggleAutoRefresh" type="checkbox" checked class="rounded border-[#d4c6b4] text-[#7c1d1d] focus:ring-[#7c1d1d]">
+                    <span>Auto-actualizar (15s)</span>
+                </label>
+                <button id="btnRefreshCocina" type="button" class="px-3.5 py-1.5 rounded-lg border border-[#d4c6b4] bg-[#faf6f0] hover:bg-[#f3ece1] text-[#231f1d] text-xs font-bold transition">
+                    Actualizar Comandas
+                </button>
+                <a href="/index.html" class="hidden sm:inline-block px-3 py-1.5 rounded-lg border border-[#d4c6b4] bg-[#faf6f0] hover:bg-[#f3ece1] text-[#4a423b] text-xs font-semibold transition">
+                    Carta Pública
+                </a>
+                <button id="btnLogout" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#7c1d1d] hover:bg-[#5c1313] text-white text-xs font-bold transition shadow-sm">
+                    Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra de Resumen Operativo (KPIs de Comandas) -->
+    <section class="kitchen-summary bg-[#f3ece1] border-b border-[#dfd5c6]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-[#fffdf9] rounded-xl p-3.5 border border-amber-300 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#92400e] block">Nuevas comandas</span>
+                        <span class="text-xs text-[#665e57]">Estado: PENDIENTE</span>
+                    </div>
+                    <span id="kpiPendientes" class="font-display text-2xl font-extrabold text-[#92400e] tabular-nums">0</span>
+                </div>
+
+                <div class="bg-[#fffdf9] rounded-xl p-3.5 border border-[#d4c6b4] shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c1d1d] block">Confirmadas en cola</span>
+                        <span class="text-xs text-[#665e57]">Estado: CONFIRMADO</span>
+                    </div>
+                    <span id="kpiConfirmados" class="font-display text-2xl font-extrabold text-[#7c1d1d] tabular-nums">0</span>
+                </div>
+
+                <div class="bg-[#fffdf9] rounded-xl p-3.5 border border-orange-300 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-orange-800 block">En preparación</span>
+                        <span class="text-xs text-[#665e57]">Estado: EN_PREPARACION</span>
+                    </div>
+                    <span id="kpiEnPreparacion" class="font-display text-2xl font-extrabold text-orange-800 tabular-nums">0</span>
+                </div>
+
+                <div class="bg-[#fffdf9] rounded-xl p-3.5 border border-emerald-300 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">Listas para despacho</span>
+                        <span class="text-xs text-[#665e57]">Estado: LISTO</span>
+                    </div>
+                    <span id="kpiListos" class="font-display text-2xl font-extrabold text-emerald-800 tabular-nums">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Controles de Filtrado de Cocina -->
+    <section class="kitchen-controls max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 w-full" aria-label="Filtros de comandas">
+        <div class="kitchen-intro"><div><p class="kitchen-eyebrow">CUATRO SABORES · COCINA Y HORNO</p><h1>Todo listo, a su tiempo<span>.</span></h1><p>Mesas claras, indicaciones a la vista y cada comanda en su etapa.</p></div><span class="kitchen-service-label">Tablero de servicio</span></div>
+        <div class="bg-[#fffdf9] rounded-xl p-4 sm:p-5 border border-[#e5dccf] shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Selector de Etapa -->
+            <div class="flex flex-wrap items-center gap-2" id="cocinaEstadoTabs">
+                <button type="button" data-estado-tab="ACTIVOS" class="estado-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-[#7c1d1d] text-white shadow-sm transition">
+                    Cola activa
+                </button>
+                <button type="button" data-estado-tab="PENDIENTE" class="estado-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#faf6f0] text-[#4a423b] border border-[#d4c6b4] hover:bg-[#f3ece1] transition">
+                    Por confirmar
+                </button>
+                <button type="button" data-estado-tab="CONFIRMADO" class="estado-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#faf6f0] text-[#4a423b] border border-[#d4c6b4] hover:bg-[#f3ece1] transition">
+                    Confirmados
+                </button>
+                <button type="button" data-estado-tab="EN_PREPARACION" class="estado-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#faf6f0] text-[#4a423b] border border-[#d4c6b4] hover:bg-[#f3ece1] transition">
+                    En preparación
+                </button>
+                <button type="button" data-estado-tab="LISTO" class="estado-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#faf6f0] text-[#4a423b] border border-[#d4c6b4] hover:bg-[#f3ece1] transition">
+                    Listos para despacho
+                </button>
+            </div>
+
+            <!-- Filtro de Modalidad y Búsqueda -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div>
+                    <label for="filtroCanalCocina" class="sr-only">Filtrar por canal de atención</label>
+                    <select id="filtroCanalCocina" class="w-full sm:w-auto px-3.5 py-2 rounded-lg border border-[#d4c6b4] text-xs font-bold bg-[#faf6f0] text-[#231f1d] focus:outline-none focus:border-[#7c1d1d]">
+                        <option value="ALL">Todos los canales (Salón / Llevar / Delivery)</option>
+                        <option value="SALON">Solo Salón (Mesas)</option>
+                        <option value="RECOJO_TIENDA">Solo Para Llevar (Recojo)</option>
+                        <option value="DELIVERY">Solo Delivery</option>
+                    </select>
+                </div>
+                <div class="w-full sm:w-64">
+                    <label for="busquedaCocinaInput" class="sr-only">Buscar comanda o plato</label>
+                    <input id="busquedaCocinaInput" type="search" placeholder="N.° pedido, mesa o plato..."
+                           class="w-full px-3.5 py-2 rounded-lg border border-[#d4c6b4] bg-[#faf6f0] text-xs sm:text-sm text-[#231f1d] focus:outline-none focus:border-[#7c1d1d]">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Área Principal de Comandas -->
+    <main class="kitchen-board max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#665e57]">
+            <p id="resumenVistaCocina" class="font-medium" role="status">Mostrando comandas activas ordenadas por orden de llegada (FIFO).</p>
+            <p id="ultimaActualizacionCocina" class="tabular-nums" role="status">Última sincronización: —</p>
+        </div>
+
+        <!-- Tablero de 3 columnas cuando está seleccionada la vista "ACTIVOS" -->
+        <div id="tableroColumnasCocina" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <!-- Columna 1: PENDIENTE -->
+            <div class="bg-[#f3ece1]/70 rounded-xl border border-[#dfd5c6] p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-[#dfd5c6] pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
+                        <h2 class="font-display font-bold text-base text-[#231f1d]">Por confirmar</h2>
+                    </div>
+                    <span id="colCountPendiente" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#fef3c7] text-[#92400e] border border-amber-300 tabular-nums">0</span>
+                </div>
+                <div id="colListPendiente" class="space-y-4"></div>
+            </div>
+
+            <!-- Columna 2: CONFIRMADO -->
+            <div class="bg-[#f3ece1]/70 rounded-xl border border-[#dfd5c6] p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-[#dfd5c6] pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#7c1d1d]"></span>
+                        <h2 class="font-display font-bold text-base text-[#231f1d]">En cola</h2>
+                    </div>
+                    <span id="colCountConfirmado" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-50 text-[#7c1d1d] border border-red-200 tabular-nums">0</span>
+                </div>
+                <div id="colListConfirmado" class="space-y-4"></div>
+            </div>
+
+            <!-- Columna 3: EN_PREPARACION -->
+            <div class="bg-[#f3ece1]/70 rounded-xl border border-[#dfd5c6] p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-[#dfd5c6] pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>
+                        <h2 class="font-display font-bold text-base text-[#231f1d]">En preparación</h2>
+                    </div>
+                    <span id="colCountEnPreparacion" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-orange-50 text-orange-900 border border-orange-200 tabular-nums">0</span>
+                </div>
+                <div id="colListEnPreparacion" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- Cuadrícula filtrada cuando se selecciona un estado específico -->
+        <div id="gridEstadoUnicoCocina" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </main>
+
+    <!-- MODAL DE HISTORIAL DE TRANSICIONES DEL PEDIDO -->
+    <div id="modalHistorialPedido" role="dialog" aria-modal="true" aria-labelledby="modalHistorialTitulo" class="fixed inset-0 z-50 hidden bg-stone-950/60 flex items-center justify-center p-4">
+        <div class="bg-[#fffdf9] rounded-xl max-w-lg w-full shadow-xl border border-[#d4c6b4] overflow-hidden">
+            <div class="bg-[#6b1818] text-[#fffdf9] px-5 py-4 flex items-center justify-between border-b border-[#8f2c2c]">
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider text-[#fde68a] font-bold block">Trazabilidad de Comanda</span>
+                    <h3 id="modalHistorialTitulo" class="font-display text-lg font-bold">Historial del Pedido</h3>
+                </div>
+                <button id="btnCerrarModalHistorial" type="button" aria-label="Cerrar historial" class="text-[#f0e4d4] hover:text-white text-xl font-bold leading-none px-1">&times;</button>
+            </div>
+            <div id="modalHistorialContenido" class="p-5 max-h-96 overflow-y-auto space-y-3 text-xs">
+                <p class="text-[#665e57] text-center py-6">Cargando historial...</p>
+            </div>
+            <div class="px-5 py-3 bg-[#faf6f0] border-t border-[#e5dccf] flex justify-end">
+                <button id="btnCerrarModalHistorialFooter" type="button" class="px-4 py-2 rounded-lg border border-[#d4c6b4] bg-[#fffdf9] hover:bg-[#f3ece1] text-[#231f1d] text-xs font-bold transition">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-4 text-center text-xs text-[#665e57] border-t border-[#e5dccf] bg-[#fffdf9]">
+        Pollería Fusión Cuatro Sabores &mdash; Módulo Operativo de Cocina y Horno
+    </footer>
+
+    <script type="module" src="/cocina/app.js"></script>
+</body>
+</html>
+

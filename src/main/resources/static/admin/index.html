@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo — Pollería Fusión 4 Sabores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/shared/css/styles.css">
+    <link rel="stylesheet" href="/admin/glass.css">
+</head>
+<body class="admin-glass min-h-screen bg-[#faf6f0] text-[#231f1d] flex flex-col lg:flex-row selection:bg-[#fde68a] selection:text-[#231f1d]">
+
+    <!-- =========================================================
+         BACKDROP MÓVIL PARA SIDEBAR
+         ========================================================= -->
+    <div
+        id="admin-sidebar-backdrop"
+        class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden lg:hidden transition-opacity"
+        aria-hidden="true"
+    ></div>
+
+    <!-- =========================================================
+         SIDEBAR LATERAL (Fijo en escritorio, deslizable en móvil)
+         ========================================================= -->
+    <aside
+        id="admin-sidebar"
+        aria-label="Menú lateral de administración"
+        class="fixed inset-y-0 left-0 z-50 w-72 bg-[#261a14] text-[#fffdf9] border-r-2 border-[#7c6034] flex flex-col transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:shrink-0 transition-transform duration-200 ease-out shadow-2xl lg:shadow-none"
+    >
+        <!-- Identidad de la Pollería -->
+        <div class="px-5 py-5 border-b border-[#3d2b22] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#7c6034] border border-[#a6844e] flex items-center justify-center text-[#fffdf9] font-display font-bold text-base shadow-sm shrink-0">
+                    F4
+                </div>
+                <div class="min-w-0">
+                    <span class="block text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#fde68a]">Administración</span>
+                    <h1 class="font-display text-sm sm:text-base font-bold text-[#fffdf9] truncate">
+                        Pollería Fusión 4 Sabores
+                    </h1>
+                </div>
+            </div>
+            <button
+                id="btn-cerrar-sidebar-movil"
+                type="button"
+                aria-label="Cerrar menú lateral"
+                class="lg:hidden w-8 h-8 rounded-lg bg-[#38271e] hover:bg-[#4d3529] text-[#e6dac8] flex items-center justify-center font-bold"
+            >
+                &times;
+            </button>
+        </div>
+
+        <!-- Navegación de 8 Secciones -->
+        <nav class="flex-1 px-3.5 py-4 space-y-1 overflow-y-auto" aria-label="Secciones del panel administrativo">
+            <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-[#b5a392]">
+                Gestión Principal
+            </p>
+
+            <button
+                type="button"
+                data-seccion="dashboard"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-left bg-[#7c6034] text-white shadow-sm"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    <span>Dashboard</span>
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/25 text-[#fde68a] font-semibold">Resumen</span>
+            </button>
+
+            <button
+                type="button"
+                data-seccion="categorias"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-left text-[#e6dac8] hover:bg-[#38271e] hover:text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"></path>
+                    </svg>
+                    <span>Categorías</span>
+                </span>
+                <span id="sidebar-badge-categorias" class="text-[10px] px-2 py-0.5 rounded-full bg-[#38271e] text-[#e6dac8] tabular-nums">0</span>
+            </button>
+
+            <button
+                type="button"
+                data-seccion="productos"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-left text-[#e6dac8] hover:bg-[#38271e] hover:text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                    <span>Productos</span>
+                </span>
+                <span id="sidebar-badge-productos" class="text-[10px] px-2 py-0.5 rounded-full bg-[#38271e] text-[#e6dac8] tabular-nums">0</span>
+            </button>
+
+            <button
+                type="button"
+                data-seccion="promociones"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-left text-[#e6dac8] hover:bg-[#38271e] hover:text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                    </svg>
+                    <span>Promociones</span>
+                </span>
+                <span id="sidebar-badge-promociones" class="text-[10px] px-2 py-0.5 rounded-full bg-[#38271e] text-[#e6dac8] tabular-nums">0</span>
+            </button>
+
+            <p class="px-3 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-[#b5a392]">
+                Operación y Control
+            </p>
+
+            <button
+                type="button"
+                data-seccion="pedidos"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-left text-[#e6dac8] hover:bg-[#38271e] hover:text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Pedidos</span>
+                </span>
+                <span id="sidebar-badge-pedidos" class="text-[10px] px-2 py-0.5 rounded-full bg-[#38271e] text-[#e6dac8] tabular-nums">0</span>
+            </button>
+
+            <button
+                type="button"
+                data-seccion="mesas-reservas"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-left text-[#e6dac8] hover:bg-[#38271e] hover:text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>Mesas y Reservas</span>
+                </span>
+                <span id="sidebar-badge-reservas" class="text-[10px] px-2 py-0.5 rounded-full bg-[#38271e] text-[#e6dac8] tabular-nums">0</span>
+            </button>
+
+            <button
+                type="button"
+                data-seccion="personal"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-left text-[#e6dac8] hover:bg-[#38271e] hover:text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>Personal</span>
+                </span>
+                <span id="sidebar-badge-personal" class="text-[10px] px-2 py-0.5 rounded-full bg-[#38271e] text-[#e6dac8] tabular-nums">0</span>
+            </button>
+
+            <button
+                type="button"
+                data-seccion="reportes"
+                class="nav-admin-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-left text-[#e6dac8] hover:bg-[#38271e] hover:text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <span>Reportes</span>
+                </span>
+            </button>
+        </nav>
+
+        <!-- Accesos rápidos operativos en el pie del Sidebar -->
+        <div class="p-4 border-t border-[#3d2b22] bg-[#1e140f] space-y-2">
+            <a
+                href="/index.html"
+                class="w-full px-3.5 py-2 rounded-xl bg-[#38271e] hover:bg-[#4d3529] border border-[#7c6034]/60 text-xs font-semibold text-[#fde68a] flex items-center justify-between transition"
+            >
+                <span>Ver Carta del Cliente</span>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] text-center">
+                <a href="/mozo/index.html" class="py-1.5 rounded-lg bg-[#2a1d17] hover:bg-[#38271e] text-[#e6dac8] font-medium transition">Salón</a>
+                <a href="/cocina/index.html" class="py-1.5 rounded-lg bg-[#2a1d17] hover:bg-[#38271e] text-[#e6dac8] font-medium transition">Cocina</a>
+                <a href="/delivery/index.html" class="py-1.5 rounded-lg bg-[#2a1d17] hover:bg-[#38271e] text-[#e6dac8] font-medium transition">Delivery</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         CONTENEDOR PRINCIPAL (Encabezado + Secciones)
+         ========================================================= -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- ENCABEZADO SUPERIOR -->
+        <header class="sticky top-0 z-30 bg-[#fffdf9]/95 backdrop-blur border-b border-[#e5dccf] px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex items-center justify-between gap-4">
+                <!-- Botón hamburguesa móvil + Título de sección activa -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <button
+                        id="btn-abrir-sidebar-movil"
+                        type="button"
+                        aria-label="Abrir menú lateral"
+                        class="lg:hidden w-10 h-10 rounded-xl border border-[#d4c6b4] bg-[#faf6f0] hover:bg-[#f3ece1] text-[#231f1d] flex items-center justify-center shrink-0 transition"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 id="admin-header-titulo" class="font-display text-lg sm:text-xl font-bold text-[#231f1d] truncate">
+                                Dashboard General
+                            </h2>
+                            <span id="admin-indicador-sync" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#f3ece1] border border-[#dfd5c6] text-[11px] font-semibold text-[#665e57]">
+                                Sincronizado
+                            </span>
+                        </div>
+                        <p id="admin-header-subtitulo" class="text-xs text-[#665e57] truncate">
+                            Indicadores operativos en tiempo real de Pollería Fusión 4 Sabores
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Acciones del Encabezado: Actualizar + Perfil Admin + Cerrar Sesión -->
+                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                    <button
+                        id="btn-refrescar-admin"
+                        type="button"
+                        title="Actualizar indicadores y registros"
+                        class="px-3 py-2 rounded-xl border border-[#d4c6b4] bg-[#faf6f0] hover:bg-[#f3ece1] text-[#231f1d] text-xs font-bold inline-flex items-center gap-1.5 transition"
+                    >
+                        <svg class="w-3.5 h-3.5 text-[#7c6034]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Actualizar</span>
+                    </button>
+
+                    <!-- Información del Administrador Autenticado -->
+                    <div class="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-[#e5dccf]">
+                        <div
+                            id="admin-usuario-iniciales"
+                            class="w-9 h-9 rounded-full bg-[#261a14] border-2 border-[#7c6034] text-[#fde68a] font-bold text-xs flex items-center justify-center shrink-0"
+                        >
+                            AD
+                        </div>
+                        <div class="hidden md:block text-left leading-tight">
+                            <p id="admin-usuario-nombre" class="text-xs font-bold text-[#231f1d] truncate max-w-[160px]">
+                                Verificando sesión...
+                            </p>
+                            <p id="admin-usuario-email" class="text-[11px] text-[#665e57] truncate max-w-[160px]">
+                                Administrador
+                            </p>
+                        </div>
+                        <button
+                            id="btn-logout-admin"
+                            type="button"
+                            class="px-3 py-2 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white text-xs font-bold transition shadow-xs"
+                        >
+                            Cerrar sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ÁREA PRINCIPAL DE CONTENIDO -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
+
+            <!-- =========================================================
+                 SECCIÓN 1: DASHBOARD
+                 ========================================================= -->
+            <section id="seccion-dashboard" class="space-y-6">
+                <!-- 4 Tarjetas de Indicadores Principales (KPIs) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <!-- Indicador 1: Pedidos -->
+                    <article class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#665e57] block">Pedidos Registrados</span>
+                                <p id="kpi-pedidos-total" class="font-display text-2xl sm:text-3xl font-bold text-[#231f1d] mt-1 tabular-nums">—</p>
+                            </div>
+                            <span class="w-10 h-10 rounded-xl bg-[#fef3c7] border border-[#fde68a] text-[#b45309] flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="pt-2 border-t border-[#f3ece1] flex items-center justify-between text-xs">
+                            <span class="text-[#665e57]">En curso actualmente:</span>
+                            <span id="kpi-pedidos-activos" class="font-bold text-[#7c6034] tabular-nums">0 activos</span>
+                        </div>
+                    </article>
+
+                    <!-- Indicador 2: Ventas -->
+                    <article class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#665e57] block">Ventas Cobradas</span>
+                                <p id="kpi-ventas-total" class="font-display text-2xl sm:text-3xl font-bold text-[#231f1d] mt-1 tabular-nums">—</p>
+                            </div>
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="pt-2 border-t border-[#f3ece1] flex items-center justify-between text-xs">
+                            <span class="text-[#665e57]">Pagos completados:</span>
+                            <span id="kpi-ventas-pagos" class="font-bold text-emerald-800 tabular-nums">0 transacciones</span>
+                        </div>
+                    </article>
+
+                    <!-- Indicador 3: Productos -->
+                    <article class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#665e57] block">Productos en Carta</span>
+                                <p id="kpi-productos-total" class="font-display text-2xl sm:text-3xl font-bold text-[#231f1d] mt-1 tabular-nums">—</p>
+                            </div>
+                            <span class="w-10 h-10 rounded-xl bg-[#f3ece1] border border-[#d4c6b4] text-[#7c6034] flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="pt-2 border-t border-[#f3ece1] flex items-center justify-between text-xs">
+                            <span class="text-[#665e57]">Disponibles hoy:</span>
+                            <span id="kpi-productos-disponibles" class="font-bold text-[#231f1d] tabular-nums">0 disponibles</span>
+                        </div>
+                    </article>
+
+                    <!-- Indicador 4: Reservas -->
+                    <article class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#665e57] block">Reservas de Mesa</span>
+                                <p id="kpi-reservas-total" class="font-display text-2xl sm:text-3xl font-bold text-[#231f1d] mt-1 tabular-nums">—</p>
+                            </div>
+                            <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="pt-2 border-t border-[#f3ece1] flex items-center justify-between text-xs">
+                            <span class="text-[#665e57]">Vigentes (Pend./Conf.):</span>
+                            <span id="kpi-reservas-activas" class="font-bold text-amber-800 tabular-nums">0 activas</span>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Bloques inferiores del Dashboard: Últimos Pedidos y Estado de Catálogo / Stock -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Tabla resumen de últimos pedidos -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl border border-[#e5dccf] shadow-xs overflow-hidden">
+                        <div class="px-5 py-4 border-b border-[#e5dccf] flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-display text-base font-bold text-[#231f1d]">Actividad Reciente de Pedidos</h3>
+                                <p class="text-xs text-[#665e57]">Últimos pedidos registrados en la base de datos</p>
+                            </div>
+                            <button type="button" data-ir-seccion="pedidos" class="text-xs font-bold text-[#7c6034] hover:underline">
+                                Ver sección Pedidos &rarr;
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-[#faf6f0] text-[#665e57] border-b border-[#e5dccf] uppercase text-[10px] font-bold tracking-wider">
+                                        <th class="py-3 px-4">N.º Pedido</th>
+                                        <th class="py-3 px-4">Modalidad</th>
+                                        <th class="py-3 px-4">Estado</th>
+                                        <th class="py-3 px-4">Pago</th>
+                                        <th class="py-3 px-4 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-tabla-pedidos-recientes" class="divide-y divide-[#f3ece1]">
+                                    <tr>
+                                        <td colspan="5" class="py-8 px-4 text-center text-[#8c8278]">
+                                            Cargando actividad reciente...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Resumen de Catálogo y Alertas de Stock -->
+                    <div class="lg:col-span-4 bg-white rounded-2xl border border-[#e5dccf] shadow-xs flex flex-col justify-between overflow-hidden">
+                        <div class="px-5 py-4 border-b border-[#e5dccf] flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-display text-base font-bold text-[#231f1d]">Estado del Catálogo</h3>
+                                <p class="text-xs text-[#665e57]">Categorías, platos y control de stock diario</p>
+                            </div>
+                            <button type="button" data-ir-seccion="productos" class="text-xs font-bold text-[#7c6034] hover:underline">
+                                Gestionar &rarr;
+                            </button>
+                        </div>
+                        <div id="dashboard-resumen-catalogo" class="p-5 space-y-3 flex-1 text-xs">
+                            <p class="text-[#8c8278]">Consultando catálogo...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 2: GESTIÓN DE CATEGORÍAS
+                 ========================================================= -->
+            <section id="seccion-categorias" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c6034] block">Catálogo Oficial</span>
+                        <h3 class="font-display text-lg font-bold text-[#231f1d]">Gestión de Categorías</h3>
+                        <p class="text-xs text-[#665e57]">Organización y orden visual de las familias de platos en la carta.</p>
+                    </div>
+                    <button id="btn-nueva-categoria" type="button" class="px-4 py-2 rounded-xl bg-[#7c6034] hover:bg-[#624b28] text-white text-xs font-bold self-start sm:self-auto disabled:opacity-50">Nueva categoría</button>
+                </div>
+
+                <form id="admin-form-categoria" class="hidden bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs space-y-4">
+                    <h4 id="categoria-form-titulo" class="font-display text-base font-bold">Nueva categoría</h4>
+                    <fieldset id="categoria-form-campos" class="grid grid-cols-1 sm:grid-cols-2 gap-4 disabled:opacity-50">
+                        <label class="text-xs font-semibold space-y-1">
+                            <span class="block">Nombre</span>
+                            <input id="categoria-nombre" required maxlength="80" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2" autocomplete="off">
+                        </label>
+                        <label class="text-xs font-semibold space-y-1">
+                            <span class="block">Orden visual</span>
+                            <input id="categoria-orden" type="number" required min="1" max="2147483647" step="1" value="1" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        </label>
+                        <label class="sm:col-span-2 text-xs font-semibold space-y-1">
+                            <span class="block">Descripción (opcional)</span>
+                            <textarea id="categoria-descripcion" maxlength="255" rows="2" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></textarea>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-semibold"><input id="categoria-activa" type="checkbox" checked> Categoría activa</label>
+                        <div class="sm:col-span-2 flex gap-2">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#7c6034] hover:bg-[#624b28] text-white text-xs font-bold">Guardar categoría</button>
+                            <button id="btn-cancelar-categoria" type="button" class="px-4 py-2 rounded-xl border border-[#d4c6b4] text-xs font-bold">Cancelar</button>
+                        </div>
+                    </fieldset>
+                </form>
+                <p id="categorias-mensaje" role="status" aria-live="polite" class="hidden text-sm text-[#665e57]"></p>
+
+                <div class="bg-white rounded-2xl border border-[#e5dccf] shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-[#faf6f0] text-[#665e57] border-b border-[#e5dccf] uppercase text-[10px] font-bold tracking-wider">
+                                    <th class="py-3.5 px-4">ID</th>
+                                    <th class="py-3.5 px-4">Nombre</th>
+                                    <th class="py-3.5 px-4">Descripción</th>
+                                    <th class="py-3.5 px-4 text-center">Orden Visual</th>
+                                    <th class="py-3.5 px-4 text-center">Estado</th>
+                                    <th class="py-3.5 px-4 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-tabla-categorias-preview" class="divide-y divide-[#f3ece1]">
+                                <tr>
+                                    <td colspan="6" class="py-8 px-4 text-center text-[#8c8278]">Cargando categorías...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 3: GESTIÓN DE PRODUCTOS
+                 ========================================================= -->
+            <section id="seccion-productos" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c6034] block">Carta y Stock Diario</span>
+                        <h3 class="font-display text-lg font-bold text-[#231f1d]">Gestión de Productos</h3>
+                        <p class="text-xs text-[#665e57]">Administración de platos, precios, fotografías, disponibilidad y stock.</p>
+                    </div>
+                    <button id="btn-nuevo-producto" type="button" class="px-4 py-2 rounded-xl bg-[#7c6034] hover:bg-[#624b28] text-white text-xs font-bold disabled:opacity-50">Nuevo producto</button>
+                </div>
+
+                <form id="admin-form-producto" class="hidden bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs space-y-4">
+                    <h4 id="producto-form-titulo" class="font-display text-base font-bold">Nuevo producto</h4>
+                    <fieldset id="producto-form-campos" class="grid grid-cols-1 sm:grid-cols-2 gap-4 disabled:opacity-50">
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Categoría</span>
+                            <select id="producto-categoria" required class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"><option value="">Seleccione una categoría</option></select>
+                        </label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Código</span>
+                            <input id="producto-codigo" required maxlength="30" autocomplete="off" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        </label>
+                        <label class="sm:col-span-2 text-xs font-semibold space-y-1"><span class="block">Nombre</span>
+                            <input id="producto-nombre" required maxlength="120" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        </label>
+                        <label class="sm:col-span-2 text-xs font-semibold space-y-1"><span class="block">Descripción (opcional)</span>
+                            <textarea id="producto-descripcion" maxlength="2000" rows="3" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></textarea>
+                        </label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Precio (S/)</span>
+                            <input id="producto-precio" type="number" required min="0" max="99999999.99" step="0.01" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        </label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Stock diario</span>
+                            <input id="producto-stock" type="number" required min="0" max="2147483647" step="1" value="0" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        </label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Preparación (minutos)</span>
+                            <input id="producto-tiempo" type="number" required min="1" max="2147483647" step="1" value="15" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        </label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">URL de imagen (opcional, HTTP o HTTPS)</span>
+                            <input id="producto-imagen" type="url" maxlength="500" pattern="https?://.+" placeholder="https://ejemplo.com/plato.jpg" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-semibold"><input id="producto-disponible" type="checkbox" checked> Producto disponible</label>
+                        <div class="sm:col-span-2 flex gap-2">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#7c6034] hover:bg-[#624b28] text-white text-xs font-bold">Guardar producto</button>
+                            <button id="btn-cancelar-producto" type="button" class="px-4 py-2 rounded-xl border border-[#d4c6b4] text-xs font-bold">Cancelar</button>
+                        </div>
+                    </fieldset>
+                </form>
+                <label class="block text-xs font-semibold space-y-1"><span class="block">Buscar por código, nombre o categoría</span>
+                    <input id="productos-busqueda" type="search" placeholder="Buscar productos…" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                </label>
+                <p id="productos-mensaje" role="status" aria-live="polite" class="hidden text-sm text-[#665e57]"></p>
+
+                <div class="bg-white rounded-2xl border border-[#e5dccf] shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-[#faf6f0] text-[#665e57] border-b border-[#e5dccf] uppercase text-[10px] font-bold tracking-wider">
+                                    <th class="py-3.5 px-4">Código</th>
+                                    <th class="py-3.5 px-4">Producto</th>
+                                    <th class="py-3.5 px-4">Categoría</th>
+                                    <th class="py-3.5 px-4 text-right">Precio</th>
+                                    <th class="py-3.5 px-4 text-center">Stock Diario</th>
+                                    <th class="py-3.5 px-4 text-center">Disponibilidad</th>
+                                    <th class="py-3.5 px-4 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-tabla-productos-preview" class="divide-y divide-[#f3ece1]">
+                                <tr>
+                                    <td colspan="7" class="py-8 px-4 text-center text-[#8c8278]">Cargando productos...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 4: GESTIÓN DE PROMOCIONES
+                 ========================================================= -->
+            <section id="seccion-promociones" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c6034] block">Combos y Ofertas</span>
+                        <h3 class="font-display text-lg font-bold text-[#231f1d]">Gestión de Promociones</h3>
+                        <p class="text-xs text-[#665e57]">Configuración de combos promocionales, vigencias y precios especiales.</p>
+                    </div>
+                    <button id="btn-nueva-promocion" type="button" class="px-4 py-2 rounded-xl bg-[#7c6034] hover:bg-[#624b28] text-white text-xs font-bold disabled:opacity-50">Nueva promoción</button>
+                </div>
+                <form id="admin-form-promocion" class="hidden bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs space-y-4">
+                    <h4 id="promocion-form-titulo" class="font-display text-base font-bold">Nueva promoción</h4>
+                    <fieldset id="promocion-form-campos" class="grid grid-cols-1 sm:grid-cols-2 gap-4 disabled:opacity-50">
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Código</span><input id="promocion-codigo" required maxlength="30" autocomplete="off" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Nombre</span><input id="promocion-nombre" required maxlength="120" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                        <label class="sm:col-span-2 text-xs font-semibold space-y-1"><span class="block">Descripción</span><textarea id="promocion-descripcion" required maxlength="2000" rows="3" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></textarea></label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Precio promocional (S/)</span><input id="promocion-precio" type="number" required min="0.01" max="99999999.99" step="0.01" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">URL de imagen (opcional, HTTP o HTTPS)</span><input id="promocion-imagen" type="url" maxlength="500" pattern="https?://.+" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Fecha de inicio</span><input id="promocion-inicio" type="date" required class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                        <label class="text-xs font-semibold space-y-1"><span class="block">Fecha de fin (incluida)</span><input id="promocion-fin" type="date" required class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                        <label class="flex items-center gap-2 text-xs font-semibold"><input id="promocion-activa" type="checkbox" checked> Promoción activa</label>
+                        <div class="sm:col-span-2 space-y-3">
+                            <p class="text-xs text-[#665e57]">Seleccione al menos un producto y su cantidad. Puede incluir productos sin disponibilidad; la venta depende del stock de sus componentes.</p>
+                            <div id="promocion-productos" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                            <p id="promocion-resumen" aria-live="polite" class="text-xs font-semibold text-[#665e57]"></p>
+                        </div>
+                        <div class="sm:col-span-2 flex gap-2">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#7c6034] hover:bg-[#624b28] text-white text-xs font-bold">Guardar promoción</button>
+                            <button id="btn-cancelar-promocion" type="button" class="px-4 py-2 rounded-xl border border-[#d4c6b4] text-xs font-bold">Cancelar</button>
+                        </div>
+                    </fieldset>
+                </form>
+                <label class="block text-xs font-semibold space-y-1"><span class="block">Buscar por código, nombre o producto incluido</span><input id="promociones-busqueda" type="search" placeholder="Buscar promociones…" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                <p id="promociones-mensaje" role="status" aria-live="polite" class="hidden text-sm text-[#665e57]"></p>
+                <div id="admin-contenedor-promociones" class="bg-white rounded-2xl border border-[#e5dccf] shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="bg-[#faf6f0] text-[#665e57] border-b border-[#e5dccf] uppercase text-[10px] font-bold tracking-wider">
+                                <th class="py-3.5 px-4">Promoción</th><th class="py-3.5 px-4">Productos</th><th class="py-3.5 px-4">Precios y ahorro</th><th class="py-3.5 px-4">Fechas</th><th class="py-3.5 px-4">Estado y vigencia</th><th class="py-3.5 px-4">Acciones</th>
+                            </tr></thead>
+                            <tbody id="admin-tabla-promociones" class="divide-y divide-[#f3ece1]"><tr><td colspan="6" class="py-8 px-4 text-center text-[#8c8278]">Cargando promociones...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 5: SUPERVISIÓN DE PEDIDOS
+                 ========================================================= -->
+            <section id="seccion-pedidos" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c6034] block">Monitoreo de Órdenes</span>
+                        <h3 class="font-display text-lg font-bold text-[#231f1d]">Supervisión de Pedidos</h3>
+                        <p class="text-xs text-[#665e57]">Consulta centralizada de pedidos de salón, delivery y recojo en tienda.</p>
+                    </div>
+                    <button id="btn-actualizar-pedidos" type="button" class="px-4 py-2 rounded-xl bg-[#7c6034] hover:bg-[#624b28] text-white text-xs font-bold disabled:opacity-50">Actualizar pedidos</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-semibold">
+                    <label class="space-y-1"><span class="block">Estado</span><select id="pedidos-filtro-estado" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        <option value="">Todos los estados</option><option>PENDIENTE</option><option>CONFIRMADO</option><option>EN_PREPARACION</option><option>LISTO</option><option>EN_CAMINO</option><option>ENTREGADO</option><option>CANCELADO</option>
+                    </select></label>
+                    <label class="space-y-1"><span class="block">Modalidad</span><select id="pedidos-filtro-modalidad" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2">
+                        <option value="">Todas las modalidades</option><option value="SALON">Salón</option><option value="RECOJO_TIENDA">Recojo en tienda</option><option value="DELIVERY">Delivery</option>
+                    </select></label>
+                    <label class="space-y-1"><span class="block">Número o cliente</span><input id="pedidos-busqueda" type="search" placeholder="Buscar pedidos…" class="w-full rounded-xl border border-[#d4c6b4] px-3 py-2"></label>
+                </div>
+                <p id="pedidos-mensaje" role="status" aria-live="polite" class="text-sm text-[#665e57]">Cargando pedidos...</p>
+                <div id="admin-contenedor-pedidos" class="bg-white rounded-2xl border border-[#e5dccf] shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="bg-[#faf6f0] text-[#665e57] border-b border-[#e5dccf] uppercase text-[10px] font-bold tracking-wider">
+                                <th class="py-3.5 px-4">Pedido / fecha</th><th class="py-3.5 px-4">Modalidad</th><th class="py-3.5 px-4">Cliente / mesa</th><th class="py-3.5 px-4">Estado</th><th class="py-3.5 px-4">Total / pago</th><th class="py-3.5 px-4">Detalle</th>
+                            </tr></thead>
+                            <tbody id="admin-tabla-pedidos" class="divide-y divide-[#f3ece1]"><tr><td colspan="6" class="py-8 px-4 text-center text-[#8c8278]">Cargando pedidos...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <section id="admin-detalle-pedido" aria-labelledby="pedido-detalle-titulo" class="hidden bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between gap-3"><h4 id="pedido-detalle-titulo" tabindex="-1" class="font-display text-lg font-bold">Detalle del pedido</h4><button id="btn-cerrar-detalle-pedido" type="button" class="px-3 py-2 rounded-xl border border-[#d4c6b4] text-xs font-bold">Cerrar detalle</button></div>
+                    <p id="pedido-detalle-mensaje" role="status" aria-live="polite" class="text-sm text-[#665e57]"></p>
+                    <div id="pedido-detalle-contenido" class="space-y-5 text-xs"></div>
+                </section>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 6: GESTIÓN DE MESAS Y RESERVAS
+                 ========================================================= -->
+            <section id="seccion-mesas-reservas" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c6034] block">Salón Principal y Terraza</span>
+                        <h3 class="font-display text-lg font-bold text-[#231f1d]">Mesas y Reservas</h3>
+                        <p class="text-xs text-[#665e57]">Control de capacidad de salón, disponibilidad de mesas y agenda de reservas.</p>
+                    </div>
+                </div>
+                <div id="admin-contenedor-mesas-reservas" class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs space-y-5">
+                    <div role="tablist" aria-label="Gestión de salón" class="flex flex-wrap gap-3">
+                        <button id="mr-tab-mesas" type="button" role="tab" aria-controls="mr-mesas" aria-selected="true" data-mr-tab="mesas" class="px-4 py-2 rounded-xl border font-bold">Mesas</button>
+                        <button id="mr-tab-reservas" type="button" role="tab" aria-controls="mr-reservas" aria-selected="false" data-mr-tab="reservas" class="px-4 py-2 rounded-xl border font-bold">Reservas</button>
+                        <button id="mr-actualizar" type="button" class="px-4 py-2 rounded-xl border">Actualizar salón</button>
+                    </div>
+                    <p id="mr-mensaje" role="status" aria-live="polite" class="text-sm"></p>
+                    <div id="mr-mesas" role="tabpanel" aria-labelledby="mr-tab-mesas" class="space-y-4">
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <label class="text-sm">Estado<select id="mr-mesa-estado" class="block p-2"><option value="">Todos</option><option>DISPONIBLE</option><option>OCUPADA</option><option>RESERVADA</option><option>MANTENIMIENTO</option></select></label>
+                            <label class="text-sm">Disponibilidad administrativa<select id="mr-mesa-activa" class="block p-2"><option value="">Todas</option><option value="true">Activas</option><option value="false">Inactivas</option></select></label>
+                            <button id="mr-nueva-mesa" type="button" class="px-4 py-2 rounded-xl bg-[#7c6034] text-white font-bold">Registrar mesa</button>
+                        </div>
+                        <form id="mr-form-mesa" hidden class="space-y-3 border rounded-xl p-4">
+                            <h4 id="mr-mesa-titulo" class="font-bold">Registrar mesa</h4>
+                            <fieldset class="grid sm:grid-cols-2 gap-3">
+                                <label>Número<input name="numero" required maxlength="15" class="block w-full p-2"></label>
+                                <label>Capacidad<input name="capacidad" type="number" required min="1" max="2147483647" step="1" class="block w-full p-2"></label>
+                                <label>Ubicación<input name="ubicacion" required maxlength="50" value="PRIMER_PISO" class="block w-full p-2"></label>
+                                <label>Estado<select name="estado" class="block w-full p-2"><option>DISPONIBLE</option><option>OCUPADA</option><option>RESERVADA</option><option>MANTENIMIENTO</option></select></label>
+                            </fieldset>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#7c6034] text-white">Guardar mesa</button>
+                            <button type="button" data-mr-cerrar="mr-form-mesa" class="px-4 py-2 rounded-xl border">Cancelar</button>
+                        </form>
+                        <div class="flex flex-wrap gap-2" role="group" aria-label="Vista de mesas">
+                            <button id="plano-vista" type="button" aria-pressed="true" class="px-4 py-2 rounded-xl border">Plano</button>
+                            <button id="plano-lista" type="button" aria-pressed="false" class="px-4 py-2 rounded-xl border">Listado</button>
+                        </div>
+                        <div id="plano-panel" class="space-y-3">
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <strong id="plano-modo">Modo Visualización</strong>
+                                <button id="plano-editar" type="button" class="px-3 py-2 rounded-xl border">Editar distribución</button>
+                                <button id="plano-guardar" type="button" hidden class="px-3 py-2 rounded-xl bg-[#7c6034] text-white">Guardar</button>
+                                <button id="plano-descartar" type="button" hidden class="px-3 py-2 rounded-xl border">Descartar</button>
+                            </div>
+                            <p id="plano-mensaje" role="status" aria-live="polite" class="text-sm text-[#665e57]">La distribución se guarda solo en este navegador. Los colores muestran el estado actual de las mesas.</p>
+                            <div class="plano-leyenda" aria-label="Estados de mesas"><span class="plano-disponible">Disponible</span><span class="plano-ocupada">Ocupada</span><span class="plano-reservada">Reservada</span><span class="plano-inactiva">Mantenimiento / Inactiva</span></div>
+                            <div id="plano-herramientas" hidden class="border rounded-xl p-3 space-y-3">
+                                <div class="flex flex-wrap gap-2 items-end">
+                                    <label>Elemento<select id="plano-tipo" class="block p-2"><option value="pasillo">Pasillo</option><option value="pared">Pared</option><option value="entrada">Entrada</option><option value="cocina">Cocina</option><option value="caja">Caja</option></select></label>
+                                    <button id="plano-agregar" type="button" class="px-3 py-2 rounded-xl border">Agregar elemento</button>
+                                </div>
+                                <p class="text-xs">Arrastre para mover. También puede seleccionar un objeto y usar las flechas del teclado. Las zonas y las mesas no pueden superponerse.</p>
+                                <form id="plano-elemento-form" hidden class="flex flex-wrap gap-2 items-end">
+                                    <label>Nombre<input id="plano-nombre" required maxlength="40" class="block p-2"></label>
+                                    <label>Ancho (celdas)<input id="plano-ancho" type="number" required min="1" max="12" step="1" class="block p-2 w-24"></label>
+                                    <label>Alto (celdas)<input id="plano-alto" type="number" required min="1" max="6" step="1" class="block p-2 w-24"></label>
+                                    <button type="submit" class="px-3 py-2 rounded-xl border">Aplicar</button>
+                                    <button id="plano-quitar" type="button" class="px-3 py-2 rounded-xl border">Quitar elemento visual</button>
+                                </form>
+                            </div>
+                            <div id="plano-area" class="plano-area" role="group" aria-label="Plano del restaurante"></div>
+                            <div id="plano-seleccion" class="space-y-3"></div>
+                        </div>
+                        <div id="mr-lista-mesas" hidden class="grid lg:grid-cols-2 gap-3"></div>
+                    </div>
+                    <div id="mr-reservas" role="tabpanel" aria-labelledby="mr-tab-reservas" hidden class="space-y-4">
+                        <p class="text-sm text-[#665e57]">El estado de la mesa corresponde al momento actual. La disponibilidad del horario solicitado se valida al registrar la reserva.</p>
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <label>Búsqueda<input id="mr-reserva-busqueda" type="search" placeholder="Código, cliente o teléfono" class="block p-2"></label>
+                            <label>Fecha (Lima)<input id="mr-reserva-fecha" type="date" class="block p-2"></label>
+                            <label>Mesa<select id="mr-reserva-mesa" class="block p-2"><option value="">Todas</option></select></label>
+                            <label>Estado<select id="mr-reserva-estado" class="block p-2"><option value="">Todos</option><option>PENDIENTE</option><option>CONFIRMADA</option><option>COMPLETADA</option><option>CANCELADA</option><option>NO_SHOW</option></select></label>
+                            <button id="mr-nueva-reserva" type="button" class="px-4 py-2 rounded-xl bg-[#7c6034] text-white font-bold">Registrar reserva</button>
+                        </div>
+                        <form id="mr-form-reserva" hidden class="space-y-3 border rounded-xl p-4">
+                            <h4 class="font-bold">Registrar reserva confirmada</h4>
+                            <fieldset class="grid sm:grid-cols-2 gap-3">
+                                <label>Cliente<select name="clienteId" required class="block w-full p-2"></select></label>
+                                <label>Mesa<select name="mesaId" required class="block w-full p-2"></select></label>
+                                <label>Fecha y hora (Lima)<input name="fecha" type="datetime-local" required class="block w-full p-2"></label>
+                                <label>Duración (minutos)<input name="duracion" type="number" min="30" max="240" step="1" required value="90" class="block w-full p-2"></label>
+                                <label>Personas<input name="personas" type="number" min="1" step="1" required class="block w-full p-2"></label>
+                                <label>Observaciones<textarea name="observaciones" maxlength="300" class="block w-full p-2"></textarea></label>
+                            </fieldset>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#7c6034] text-white">Guardar reserva</button>
+                            <button type="button" data-mr-cerrar="mr-form-reserva" class="px-4 py-2 rounded-xl border">Cancelar</button>
+                        </form>
+                        <div id="mr-lista-reservas" class="grid lg:grid-cols-2 gap-3"></div>
+                        <div id="mr-detalle" hidden class="border rounded-xl p-4 space-y-3"><h4 class="font-bold">Detalle de reserva</h4><div id="mr-detalle-contenido"></div><button type="button" data-mr-cerrar="mr-detalle" class="px-4 py-2 rounded-xl border">Cerrar detalle</button></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 7: GESTIÓN DE PERSONAL
+                 ========================================================= -->
+            <section id="seccion-personal" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c6034] block">Usuarios y Roles</span>
+                        <h3 class="font-display text-lg font-bold text-[#231f1d]">Gestión de Personal</h3>
+                        <p class="text-xs text-[#665e57]">Administración de cuentas operativas (Mozos, Cocineros, Repartidores y Administradores).</p>
+                    </div>
+                </div>
+                <div id="admin-contenedor-personal" class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs space-y-5">
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <div role="tablist" aria-label="Usuarios"><button id="personal-tab-personal" type="button" role="tab" aria-selected="true" aria-controls="personal-panel" data-personal-tab="personal" class="px-4 py-2 rounded-xl border font-bold">Personal</button><button id="personal-tab-clientes" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="personal-panel" data-personal-tab="clientes" class="px-4 py-2 rounded-xl border font-bold">Clientes</button></div>
+                        <button id="personal-actualizar" type="button" class="px-4 py-2 rounded-xl border">Actualizar usuarios</button>
+                        <button id="personal-nuevo" type="button" class="px-4 py-2 rounded-xl bg-[#7c6034] text-white font-bold" disabled>Registrar personal</button>
+                    </div>
+                    <p id="personal-mensaje" role="status" aria-live="polite" class="text-sm">Seleccione Personal para cargar las cuentas.</p>
+                    <p id="personal-indicadores" class="text-sm font-bold"></p>
+                    <div id="personal-panel" role="tabpanel" aria-labelledby="personal-tab-personal" class="space-y-4">
+                        <div class="grid sm:grid-cols-3 gap-3">
+                            <label>Búsqueda<input id="personal-busqueda" type="search" placeholder="Nombre, apellidos, DNI o correo" class="block w-full p-2"></label>
+                            <label>Rol<select id="personal-filtro-rol" class="block w-full p-2"><option value="">Todos</option></select></label>
+                            <label>Estado<select id="personal-filtro-activo" class="block w-full p-2"><option value="">Todos</option><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+                        </div>
+                        <form id="personal-form" hidden class="border rounded-xl p-4 space-y-4">
+                            <h4 id="personal-form-titulo" class="font-bold">Registrar personal</h4>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <label>Nombres *<input name="nombres" required maxlength="80" autocomplete="given-name" class="block w-full p-2"></label>
+                                <label>Apellidos *<input name="apellidos" required maxlength="80" autocomplete="family-name" class="block w-full p-2"></label>
+                                <label>Correo *<input name="email" type="email" required maxlength="120" autocomplete="email" class="block w-full p-2"></label>
+                                <label>Teléfono *<input name="telefono" type="tel" required minlength="7" maxlength="20" autocomplete="tel" class="block w-full p-2"></label>
+                                <label>DNI / documento<input name="dni" minlength="8" maxlength="15" class="block w-full p-2"></label>
+                                <label>Rol *<select name="rol" required class="block w-full p-2"></select></label>
+                                <label>Dirección<textarea name="direccion" maxlength="250" autocomplete="street-address" class="block w-full p-2"></textarea></label>
+                                <label><span id="personal-password-etiqueta">Contraseña *</span><input name="password" type="password" minlength="6" maxlength="100" autocomplete="new-password" class="block w-full p-2"><span class="text-xs block">6 a 100 caracteres. Al editar, déjela vacía para conservar la actual.</span></label>
+                            </div>
+                            <p id="personal-propia-nota" hidden class="text-sm">El cambio de su propio rol y la autodesactivación están bloqueados en esta interfaz. Estos bloqueos no añaden garantías al backend.</p>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#7c6034] text-white">Guardar usuario</button>
+                            <button id="personal-cancelar" type="button" class="px-4 py-2 rounded-xl border">Cancelar</button>
+                        </form>
+                        <div class="overflow-x-auto rounded-xl border border-[#e5dccf]" role="region" aria-label="Tabla de usuarios" tabindex="0">
+                            <table class="w-full text-sm text-left"><caption id="personal-tabla-resumen" class="text-left p-3">Usuarios registrados</caption><thead><tr><th scope="col" class="p-3">Nombre / documento</th><th scope="col" class="p-3">Contacto</th><th scope="col" class="p-3">Rol</th><th scope="col" class="p-3">Estado</th><th scope="col" class="p-3">Acciones</th></tr></thead><tbody id="personal-tabla"><tr><td colspan="5" class="p-5">Cargue los usuarios para comenzar.</td></tr></tbody></table>
+                        </div>
+                        <section id="personal-detalle" hidden class="border rounded-xl p-4 space-y-3" aria-label="Detalle de usuario"><h4 class="font-bold">Detalle de usuario</h4><div id="personal-detalle-contenido"></div><button id="personal-detalle-cerrar" type="button" class="px-4 py-2 rounded-xl border">Cerrar detalle</button></section>
+                    </div>
+                    <p class="text-xs text-[#665e57]">Los cambios de rol o la desactivación no revocan necesariamente las sesiones abiertas. Estas podrían conservar permisos hasta volver a autenticarse.</p>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SECCIÓN 8: REPORTES (Contenedor preparado)
+                 ========================================================= -->
+            <section id="seccion-reportes" class="hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-[#e5dccf] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7c6034] block">Análisis Operativo</span>
+                        <h3 class="font-display text-lg font-bold text-[#231f1d]">Reportes de Gestión</h3>
+                        <p class="text-xs text-[#665e57]">Consolidado de ventas por modalidad, métodos de pago y rotación de carta.</p>
+                    </div>
+                </div>
+                <div id="admin-contenedor-reportes" class="reportes">
+                    <form id="rep-filtros" class="rep-superficie rep-filtros">
+                        <label>Desde<input id="rep-desde" type="date" required></label>
+                        <label>Hasta<input id="rep-hasta" type="date" required></label>
+                        <label>Agrupación<select id="rep-grupo"><option value="dia">Diaria</option><option value="semana">Semanal</option><option value="mes">Mensual</option></select></label>
+                        <label>Modalidad<select id="rep-tipo"><option value="">Todas</option><option>SALON</option><option>RECOJO_TIENDA</option><option>DELIVERY</option></select></label>
+                        <label>Estado del pedido<select id="rep-estado"><option value="">Todos</option><option>PENDIENTE</option><option>CONFIRMADO</option><option>EN_PREPARACION</option><option>LISTO</option><option>EN_CAMINO</option><option>ENTREGADO</option><option>CANCELADO</option></select></label>
+                        <label>Método de pago<select id="rep-metodo"><option value="">Todos</option><option>EFECTIVO</option><option>TARJETA</option><option>YAPE_PLIN</option><option>TRANSFERENCIA</option></select></label>
+                        <button type="submit">Aplicar filtros</button>
+                        <div class="rep-acciones"><button type="button" data-rep-rango="hoy">Hoy</button><button type="button" data-rep-rango="semana">Esta semana</button><button type="button" data-rep-rango="mes">Este mes</button><button type="button" id="rep-actualizar">Actualizar datos</button></div>
+                    </form>
+                    <p class="rep-ayuda">Fechas en America/Lima. Cobros: fecha de pago; pedidos, ticket y rankings: fecha de creación; reservas: fecha programada. Modalidad y estado afectan cobros y pedidos; método afecta solo cobros. Reservas solo usa fechas. Cancelados nunca generan ingresos ni ticket.</p>
+                    <p id="rep-mensaje" role="status" aria-live="polite"></p>
+                    <div role="tablist" aria-label="Reportes" class="rep-tabs">
+                        <button id="rep-tab-resumen" type="button" role="tab" aria-controls="rep-panel-resumen" aria-selected="true" data-rep-tab="resumen">Resumen general</button>
+                        <button id="rep-tab-ventas" type="button" role="tab" aria-controls="rep-panel-ventas" aria-selected="false" tabindex="-1" data-rep-tab="ventas">Ventas y pagos</button>
+                        <button id="rep-tab-pedidos" type="button" role="tab" aria-controls="rep-panel-pedidos" aria-selected="false" tabindex="-1" data-rep-tab="pedidos">Pedidos y productos</button>
+                        <button id="rep-tab-reservas" type="button" role="tab" aria-controls="rep-panel-reservas" aria-selected="false" tabindex="-1" data-rep-tab="reservas">Reservas</button>
+                    </div>
+                    <div id="rep-resultados" hidden>
+                        <div id="rep-panel-resumen" role="tabpanel" aria-labelledby="rep-tab-resumen" tabindex="0"></div>
+                        <div id="rep-panel-ventas" role="tabpanel" aria-labelledby="rep-tab-ventas" tabindex="0" hidden></div>
+                        <div id="rep-panel-pedidos" role="tabpanel" aria-labelledby="rep-tab-pedidos" tabindex="0" hidden></div>
+                        <div id="rep-panel-reservas" role="tabpanel" aria-labelledby="rep-tab-reservas" tabindex="0" hidden></div>
+                    </div>
+                    <details class="rep-superficie rep-ayuda"><summary>Alcance y limitaciones</summary><p>Cobros registrados, sin conciliación bancaria. Los abonos parciales son parte del total, no se suman otra vez. Se excluyen pagos pendientes, rechazados y reembolsados, y pedidos cancelados. No se reconstruyen reembolsos históricos. Yape y Plin comparten método. Productos directos y promociones se presentan separados, sin inferir componentes históricos. Reservas COMPLETADA indica atención registrada; no mide ocupación real. Se descarga el historial completo, sin paginación; los estados corresponden a la consulta actual.</p></details>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script type="module" src="/admin/app.js"></script>
+</body>
+</html>

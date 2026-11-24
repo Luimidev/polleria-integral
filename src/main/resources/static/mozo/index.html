@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#493126">
+    <title>Salón · Cuatro Sabores</title>
+    <link rel="stylesheet" href="/mozo/pos.css">
+</head>
+<body>
+    <header class="topbar glass">
+        <a class="brand" href="/index.html" aria-label="Cuatro Sabores, inicio"><span class="brand-mark">4S<span>•</span></span><span>CUATRO SABORES<small>Buena mesa. Buen momento.</small></span></a>
+        <nav class="navigation" aria-label="Panel de salón">
+            <button class="nav-button active" data-view="pos" aria-pressed="true">Mesas</button>
+            <button class="nav-button" data-view="pedidos" aria-pressed="false">Pedidos</button>
+            <button class="nav-button" data-view="reservas" aria-pressed="false">Reservas</button>
+        </nav>
+        <div class="session"><span class="avatar" aria-hidden="true">M</span><span id="mozoUserInfo">Verificando sesión…</span><button id="btnLogout" class="icon-button" aria-label="Cerrar sesión" title="Cerrar sesión">⏻</button></div>
+    </header>
+
+    <main>
+        <div class="page-heading"><div><p class="eyebrow">TU SALÓN, EN UN SOLO LUGAR</p><h1>Listos para atender<span>.</span></h1><p class="muted">Cada mesa, una atención. Cada comanda, en su lugar.</p></div><div class="refresh"><span id="lastUpdated" class="muted" role="status">Cargando salón…</span><button id="btnRefreshAll" class="button secondary">↻ Actualizar</button></div></div>
+        <div id="pageError" class="notice error" role="alert" hidden></div>
+
+        <section id="view-pos" class="pos-layout" aria-label="Punto de venta">
+            <section id="mesasView" class="tables-panel glass" aria-labelledby="tablesTitle">
+                <div class="section-heading"><div><p class="eyebrow">ELIGE DÓNDE ATENDER</p><h2 id="tablesTitle">Mesas del salón</h2></div><span id="tablesCount" class="count">0</span></div>
+                <div class="table-filters" aria-label="Filtrar mesas"><button data-table-filter="ALL" class="chip active" aria-pressed="true">Todas</button><button data-table-filter="DISPONIBLE" class="chip" aria-pressed="false">Libres</button><button data-table-filter="OCUPADA" class="chip" aria-pressed="false">Ocupadas</button></div>
+                <div id="mesasGrid" class="tables-grid" aria-live="polite"><p class="empty">Cargando mesas…</p></div>
+                <div class="table-legend"><span><i class="legend-free"></i>Disponible</span><span><i class="legend-busy"></i>Ocupada</span><span><i class="legend-reserved"></i>Reservada</span></div>
+                <button id="btnTakeaway" class="takeaway"><span aria-hidden="true">▣</span><span>Pedido para llevar<small>Atención en mostrador</small></span><span>+</span></button>
+                <p class="panel-footnote">Selecciona una mesa para abrir o recuperar su atención.</p>
+            </section>
+
+            <section id="mesaDetail" class="mesa-detail" aria-labelledby="mesaDetailTitle" hidden>
+                <div class="detail-toolbar"><button id="btnBackMesas" type="button" class="button secondary">Volver a mesas</button><h2 id="mesaDetailTitle">Atención de mesa</h2><button id="btnAddOrder" type="button" class="button primary" disabled>Agregar pedido</button></div>
+                <div id="attentionContext" class="attention-context glass" aria-live="polite"></div>
+                <section id="attentionBill" class="attention-bill glass" aria-label="Cuenta acumulada"></section>
+                <section class="history-panel glass" aria-labelledby="historyTitle"><div class="section-heading"><div><p class="eyebrow">UNA MISMA ATENCIÓN</p><h2 id="historyTitle">Pedidos de la mesa</h2></div><span id="historyCount" class="count">0</span></div><div id="attentionOrders" aria-live="polite"><p class="empty">Aquí verás los pedidos de la atención seleccionada.</p></div></section>
+            </section>
+
+            <section id="orderComposer" class="order-composer" aria-labelledby="composerTitle" hidden>
+            <div class="detail-toolbar"><button id="btnBackDetail" type="button" class="button secondary">Volver a la mesa</button><h2 id="composerTitle">Agregar pedido</h2><span class="muted">Comanda para cocina</span></div>
+            <div class="composer-layout">
+
+            <section class="catalog-panel" aria-labelledby="catalogTitle">
+                <div class="section-heading"><div><p class="eyebrow">HECHO PARA COMPARTIR</p><h2 id="catalogTitle">Nuestra carta</h2></div><span id="catalogCount" class="muted"></span></div>
+                <label class="search-box"><span aria-hidden="true">⌕</span><input id="posSearchInput" type="search" placeholder="Buscar un plato, bebida o combo…" aria-label="Buscar en la carta"></label>
+                <div id="posCategoriasBar" class="category-bar" aria-label="Categorías"></div>
+                <div id="posProductosGrid" class="products-grid" aria-live="polite"><p class="empty">Cargando carta…</p></div>
+            </section>
+
+            <aside class="cart-panel glass" aria-labelledby="cartTitle">
+                <div class="cart-header"><div><p class="eyebrow">COMANDA ACTUAL</p><h2 id="cartTitle">Nuevo pedido</h2></div><span id="cartCount" class="count">0</span></div>
+                <form id="formPosPedido">
+                    <div class="cart-fields"><label>Nombre del cliente <span class="optional">(opcional en salón)</span><input id="posNombreCliente" maxlength="120" placeholder="¿A nombre de quién?" autocomplete="off"></label></div>
+                    <div id="posCartItems" class="cart-items" aria-live="polite"></div>
+                    <div class="cart-fields"><label>Nota general<input id="posObservaciones" maxlength="300" placeholder="Cubiertos extra, servir juntos…"></label><label class="discount-field">Descuento de esta comanda <span>S/ <input id="posDescuento" type="number" min="0" step="0.01" value="0.00" aria-label="Descuento en soles"></span></label></div>
+                    <div class="cart-totals"><div><span>Subtotal</span><strong id="posSubtotal">S/ 0.00</strong></div><div><span>Descuento</span><span id="posDescuentoLabel">− S/ 0.00</span></div><div class="new-order-total"><span>Total de esta comanda</span><strong id="posTotal">S/ 0.00</strong></div></div>
+                    <button id="btnSubmitPos" type="submit" class="button primary submit-button" disabled>Enviar comanda a cocina <span aria-hidden="true">✦</span></button>
+                    <button id="btnClearPos" type="button" class="text-button clear-cart" disabled>Vaciar esta comanda</button>
+                </form>
+            </aside>
+            </div>
+            </section>
+        </section>
+
+        <section id="view-pedidos" class="secondary-view" hidden aria-labelledby="ordersTitle"><div class="section-heading"><div><p class="eyebrow">DE COCINA A LA MESA</p><h2 id="ordersTitle">Seguimiento de pedidos</h2></div><label class="inline-label">Estado<select id="filtroEstadoPedido"><option value="ALL">Todos</option><option value="PENDIENTE">Pendiente</option><option value="CONFIRMADO">Confirmado</option><option value="EN_PREPARACION">En preparación</option><option value="LISTO">Listo</option><option value="ENTREGADO">Entregado</option><option value="CANCELADO">Cancelado</option><option value="EN_CAMINO">En camino</option></select></label><label class="inline-label">Modalidad<select id="filtroTipoPedido"><option value="ALL">Todas</option><option value="SALON">Salón</option><option value="RECOJO_TIENDA">Para llevar</option><option value="DELIVERY">Delivery</option></select></label></div><div id="pedidosOperativosList" class="order-list"></div></section>
+        <section id="view-reservas" class="secondary-view" hidden aria-labelledby="reservationsTitle"><div class="section-heading"><div><p class="eyebrow">UN LUGAR PARA CADA ENCUENTRO</p><h2 id="reservationsTitle">Reservas del salón</h2></div></div><div id="reservasOperativasList" class="reservation-list"></div></section>
+    </main>
+    <footer>CUATRO SABORES <span>·</span> Salón &amp; atención <span class="footer-note">Los cobros y el cierre de cuenta se gestionan fuera del panel MOZO.</span></footer>
+    <div id="notifications" class="notifications" aria-live="polite" aria-atomic="false"></div>
+    <dialog id="reopenDialog"><form id="reopenForm"><p class="eyebrow">VOLVER A TOMAR PEDIDOS</p><h2>Reabrir la atención</h2><p>La cuenta volverá a estar abierta para agregar comandas.</p><label>Motivo<textarea id="reopenReason" required maxlength="250" rows="3" placeholder="El cliente desea agregar un pedido…"></textarea></label><div class="dialog-actions"><button id="cancelReopen" type="button" class="button secondary">Volver</button><button type="submit" class="button primary">Reabrir atención</button></div></form></dialog>
+    <script type="module" src="/mozo/app.js"></script>
+</body>
+</html>
